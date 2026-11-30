@@ -350,5 +350,6 @@ Deno.test("create_booking still books when Square has at-customer-location turne
   const b = t.state.bookings.find((x) => x.id === r.booking_id);
   assertEquals(b.location_type, undefined);
   assert(b.seller_note.includes("12 Palm Way"));
-  assertEquals(t.db.tables.booking_attempts.at(-1)!.details.at_customer_location, false);
+  const details = t.db.tables.booking_attempts.at(-1)!.details as { at_customer_location: boolean };
+  assertEquals(details.at_customer_location, false);
 });

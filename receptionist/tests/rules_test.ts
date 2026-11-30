@@ -166,3 +166,11 @@ Deno.test("Retell signature: accepts genuine, rejects forged, stale and malforme
   assert(!(await verifyRetellSignature(body, key, null, now)));
   assert(!(await verifyRetellSignature(body, key, "garbage", now)));
 });
+
+Deno.test("a 4-seat detail is never mistaken for seat lights", () => {
+  const { services } = matchServices(cfg, [{
+    variation_id: "S", version: 1, item_name: "Signature detail", variation_name: "4-seat", price_cents: 14900,
+    duration_minutes: 120, available_for_booking: true, team_member_ids: [],
+  }]);
+  assertEquals(services.map((s) => s.key), ["signature_detail_4"]);
+});

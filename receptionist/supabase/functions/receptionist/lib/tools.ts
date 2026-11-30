@@ -351,7 +351,7 @@ export async function createBooking(ctx: Ctx, args: Args): Promise<ToolResult> {
       created = await ctx.square!.createBooking(String(attemptId), booking);
     } catch (e) {
       // Some sellers do not have "at customer location" enabled. The address is in the note too.
-      if (e instanceof SquareError && e.status === 400 && /location_type|address/i.test(e.message)) {
+      if (e instanceof SquareError && e.status === 400 && /location_type|address|customer location/i.test(e.message)) {
         delete booking.location_type;
         delete booking.address;
         atCustomerLocation = false;

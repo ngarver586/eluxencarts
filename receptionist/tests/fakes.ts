@@ -91,6 +91,7 @@ export interface FakeSquareState {
   calls: { method: string; path: string }[];
   emails: unknown[];
   failCreateBooking?: boolean;
+  noCustomerLocation?: boolean;
   // deno-lint-ignore no-explicit-any
   retell: { method: string; path: string; body: any; auth: string | null }[];
 }
@@ -198,6 +199,13 @@ export function fakeFetch(state: FakeSquareState): typeof fetch {
         return Promise.resolve(
           new Response(JSON.stringify({ errors: [{ code: "INTERNAL_SERVER_ERROR", detail: "boom" }] }), { status: 500 }),
         );
+      }
+      if (state.noCustomerLocation && body.booking.location_type === "CUSTOMER_LOCATION") {
+        // Square's real wording, seen in the sandbox on 2026-11-29.
+        return Promise.resolve(new Response(
+          JSON.stringify({ errors: [{ code: "BAD_REQUEST", detail: "business does not accept bookings at customer location." }] }),
+          { status: 400 },
+        ));
       }
       const b = { id: `BK${state.bookings.length + 1}`, version: 0, status: "ACCEPTED", ...body.booking };
       state.bookings.push(b);

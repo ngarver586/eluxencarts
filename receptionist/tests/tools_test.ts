@@ -341,3 +341,14 @@ Deno.test("retell-sync: creates the LLM and agent once, updates them after, and 
   const voices = await (await call({ "x-selftest-token": token }, { op: "voices" })).json();
   assertEquals(voices.voices[0].voice_id, "retell-Cimo");
 });
+
+Deno.test("create_booking still books when Square has at-customer-location turned off", async () => {
+  const t = setup();
+  t.state.noCustomerLocation = true;
+  const r = await t.tool("create_booking", goodBooking);
+  assertEquals(r.ok, true);
+  const b = t.state.bookings.find((x) => x.id === r.booking_id);
+  assertEquals(b.location_type, undefined);
+  assert(b.seller_note.includes("12 Palm Way"));
+  assertEquals(t.db.tables.booking_attempts.at(-1)!.details.at_customer_location, false);
+});

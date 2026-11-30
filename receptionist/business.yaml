@@ -131,6 +131,7 @@ services:
   - key: led_seat_floor
     say: LED seat or floor lights, installed
     match: [seat]
+    not: [detail, signature, show, maintenance]   # "4-seat" detail services are not seat lights
     expect_price: 399
     from_price: true
     note: Say "from 399 dollars". The final price is confirmed at the appointment.

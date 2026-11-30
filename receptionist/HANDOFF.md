@@ -17,11 +17,11 @@ except where "Decisions since the brief" below says otherwise.
   (`/tool`, `/webhook`, `/health`).
 - The deployed entry point imports `lib/app.ts` and `lib/db.ts` from
   raw.githubusercontent.com at commit
-  `a6bb4975f359e891687667c40d46c16d7310a7cb` (function version 2). To ship code changes: commit,
+  `122376150fbd4d3fb4a89809692c241f799c9a8e` (function version 7). To ship code changes: commit,
   push, redeploy the entry point with the new commit ID (Supabase MCP
   `deploy_edge_function`, `verify_jwt: false`), or deploy the folder with
   the Supabase CLI.
-- 34 Deno tests pass (`deno task test`). They use in-memory stand-ins. Real
+- 36 Deno tests pass (`deno task test`). They use in-memory stand-ins. Real
   Square has not been exercised beyond read-only checks.
 
 ## Done
@@ -53,12 +53,45 @@ Done in the sandbox Square Dashboard (Default Test Account, location
   must be open 9 AM to 7 PM every day or the AI will offer fewer times
   than `business.yaml` allows.
 
+## Verified against the real Square sandbox (2026-11-29)
+
+All three keys are in Supabase secrets. Run through `/selftest`:
+
+- Seller-level writes: yes. Location and team member resolve.
+- Services: the five expected keys match with the right prices and
+  durations (`maintenance_electric`, `maintenance_gas`, `diagnostic`,
+  `lithium_check`, `signature_detail_4`). The sample salon services are
+  ignored. Fixed: the seat-light rule used to match "4-seat" details.
+- Availability: next-day rule holds, a same-day ask is refused with the
+  right note, and an all-day personal block (Mon 2026-11-30) removes that
+  day's times.
+- Booking: unconfirmed is refused, confirmed books (sandbox booking
+  `1nvh8zree4083r`, Tue 2026-12-01 12:00 PM, "Test Caller"), a second
+  booking at the same time is refused with alternatives, and the next
+  offered time honors the buffer.
+- **At-customer-location is OFF in the sandbox**: Square answered "business
+  does not accept bookings at customer location". The fallback (address in
+  the seller note) now handles it. In the real account, turn that setting on
+  in Square Appointments if Nick wants the address on the booking itself,
+  and re-test.
+- `take_message` and `end_call_summary` save. The summary email only sends
+  on Retell's `call_ended` webhook, so it is untested until a web call, and
+  it will fail until the Resend domain is verified.
+
+## Retell agent exists (2026-11-29)
+
+Created through `/admin/retell-sync` on the first try: LLM
+`llm_aad1f98e3a6a96c45d93bfcc6fa6`, agent `agent_ae224400df66394e3be9dc285c`
+(draft, no phone number). Voice is still the placeholder `retell-Cimo`.
+`dist/retell-sync.json` is tracked in git so SQL can fetch it by raw URL and
+POST it; regenerate and commit it after any `business.yaml` change.
+
 ## Blocked right now
 
-Nick has to put the **sandbox** access token into Supabase as
-`SQUARE_ACCESS_TOKEN` (Dashboard, Edge Functions, Secrets). Nothing can be
-verified against Square until then. `/health` currently shows
-`square_token_set: false`.
+Nick needs to run the first web test call in the Retell dashboard (Agents,
+Eluxen Carts receptionist, Test). That is the first time Retell's signature
+check and the `call_ended` email path run for real. Then: pick a voice,
+Resend DNS, approve the greeting.
 
 ## Testing without a phone call: `/selftest`
 

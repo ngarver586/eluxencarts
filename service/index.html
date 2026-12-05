@@ -29,8 +29,13 @@
     // Count Call and Text taps as Google Ads conversions. Conversion labels are set in Google Ads;
     // until then these fire as plain events, which is enough for GA4-style reporting.
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="sms:"]');
+      var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="sms:"],a[href*="book.squareup.com"]');
       if (!a) return;
+      // Book buttons go straight to Square, so the tap on the button is the conversion (book_click).
+      if (a.getAttribute('href').indexOf('book.squareup.com') !== -1) {
+        gtag('event', 'conversion', { send_to: 'AW-18531936305/L6qJCJ_PgMYdELHQ24RF', event_label: location.pathname });
+        return;
+      }
       var isCall = a.getAttribute('href').indexOf('tel:') === 0;
       // Google Ads conversion actions (call_click / text_click) need their conversion labels to count.
       gtag('event', 'conversion', { send_to: isCall ? 'AW-18531936305/bediCOSymKkdELHQ24RF' : 'AW-18531936305/56MyCOeymKkdELHQ24RF', event_label: location.pathname });

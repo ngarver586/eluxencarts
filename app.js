@@ -288,6 +288,8 @@
     try {
       const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method: "POST", body: f, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Google Ads form_submit conversion: only counted once Formspree accepts the form.
+      if (window.gtag) gtag("event", "conversion", { send_to: "AW-18531936305/8FCFCKLPgMYdELHQ24RF", event_label: location.pathname });
       form.reset();
       showStatus("ok", `<strong>Thanks, ${esc(f.get("name"))}. Your message is on its way.</strong> We'll get back to you at ${esc(f.get("reply"))}.`);
     } catch (err) {

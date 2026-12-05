@@ -74,6 +74,8 @@
     try {
       const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method: "POST", body: f, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Google Ads form_submit conversion: only counted once Formspree accepts the form.
+      if (window.gtag) gtag("event", "conversion", { send_to: "AW-18531936305/8FCFCKLPgMYdELHQ24RF", event_label: location.pathname });
       form.reset();
       showStatus("ok", `<strong>Got it, ${esc(f.get("name"))}.</strong> We'll text ${esc(f.get("phone"))} with an offer or a couple of questions. ${photos.length ? "Your photos came through." : `Want it faster? Text photos to <a href="sms:${PHONE}">(904) 395-5452</a>.`}`);
     } catch (err) {

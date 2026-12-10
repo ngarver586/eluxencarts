@@ -4,7 +4,8 @@
   // Formspree form ID (the part after /f/ in the form's endpoint). Empty = fall back to a prefilled email.
   const FORMSPREE_ID = "xaenbayy";
 
-  const inventory = (window.INVENTORY || []).slice();
+  // Photo paths in inventory.js are site-relative; make them absolute so /inventory/ and / both work.
+  const inventory = (window.INVENTORY || []).map((c) => ({ ...c, photos: (c.photos || []).map((p) => (/^(\/|https?:)/.test(p) ? p : "/" + p)) }));
 
   const grid = document.getElementById("inventory-grid");
   const empty = document.getElementById("inventory-empty");
@@ -112,6 +113,7 @@
       </button>`;
 
   function render() {
+    if (!grid) return;
     const live = inventory.filter((c) => c.status !== "sold");
     const sold = inventory.filter((c) => c.status === "sold");
     soldWrap.hidden = !sold.length;
@@ -134,19 +136,19 @@
       : live.length ? `<p class="no-match">No carts match those filters. <button class="linklike" id="reset">Clear filters</button></p>` : "";
   }
 
-  filtersEl.addEventListener("click", (e) => {
+  filtersEl?.addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
     state[b.dataset.filter] = b.dataset.value;
     filtersEl.querySelectorAll(`.chip[data-filter="${b.dataset.filter}"]`).forEach((x) => x.classList.toggle("is-on", x === b));
     render();
   });
-  filtersEl.addEventListener("change", (e) => {
+  filtersEl?.addEventListener("change", (e) => {
     if (e.target.id === "sort") state.sort = e.target.value;
     else if (e.target.dataset.filter) state[e.target.dataset.filter] = e.target.checked;
     render();
   });
-  grid.addEventListener("click", (e) => {
+  grid?.addEventListener("click", (e) => {
     if (e.target.id === "reset") {
       Object.assign(state, { seats: "all", power: "all", lifted: false, streetLegal: false });
       filtersEl.querySelectorAll(".chip").forEach((x) => x.classList.toggle("is-on", x.dataset.value === "all"));
@@ -163,7 +165,7 @@
     }
   });
 
-  soldGrid.addEventListener("click", (e) => {
+  soldGrid?.addEventListener("click", (e) => {
     const o = e.target.closest("[data-open]");
     if (o) openDetail(o.dataset.open);
   });
@@ -178,11 +180,11 @@
     el.querySelector(".card__count").textContent = `${i + 1} / ${c.photos.length}`;
   }
   let touch = null;
-  grid.addEventListener("touchstart", (e) => {
+  grid?.addEventListener("touchstart", (e) => {
     const el = e.target.closest(".card__photo");
     touch = el ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   }, { passive: true });
-  grid.addEventListener("touchend", (e) => {
+  grid?.addEventListener("touchend", (e) => {
     if (!touch) return;
     const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) stepCard(touch.el, dx < 0 ? 1 : -1);
@@ -226,7 +228,7 @@
         <dl class="specs specs--full">${specs(c, true).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         ${c.highlights?.length ? `<ul class="tags">${c.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
         <div class="detail__desc">${desc.map((d) => `<p>${esc(d)}</p>`).join("")}</div>
-        <p class="detail__note">Want it louder, brighter, or a different look? Upgrades can be installed before delivery. <a href="#upgrades" data-close>See pricing</a></p>
+        <p class="detail__note">Want it louder, brighter, or a different look? Upgrades can be installed before delivery. <a href="/#upgrades" data-close>See pricing</a></p>
         ${ctas(c, true)}
       </div>`;
     dlg.showModal();
@@ -244,6 +246,9 @@
     if (e.key === "ArrowLeft") { e.preventDefault(); showPhoto(current.i - 1); }
     if (e.key === "ArrowRight") { e.preventDefault(); showPhoto(current.i + 1); }
   });
+  // The homepage carousel opens the same detail dialog.
+  window.openCartDetail = openDetail;
+
   swipe(body, (d) => { if (current && current.c.photos.length > 1) showPhoto(current.i + d); });
 
   // Mobile menu
@@ -260,14 +265,14 @@
   // Contact form -> Formspree (or a prefilled email when no form ID is set)
   const form = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
-  const formFine = form.querySelector(".form__fine");
-  if (!FORMSPREE_ID) formFine.textContent = "Opens your email app with your message filled in.";
+  const formFine = form?.querySelector(".form__fine");
+  if (form && !FORMSPREE_ID) formFine.textContent = "Opens your email app with your message filled in.";
   const showStatus = (kind, html) => {
     formStatus.className = `form__status form__status--${kind}`;
     formStatus.innerHTML = html;
     formStatus.hidden = false;
   };
-  form.addEventListener("submit", async (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     if (f.get("_gotcha")) return;
@@ -309,11 +314,12 @@
     return `<span class="stars" role="img" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map((i) =>
       `<i class="${full >= i ? "on" : full >= i - 0.5 ? "half" : ""}"></i>`).join("")}</span>`;
   };
-  fetch("reviews.json", { cache: "no-cache" })
+  fetch("/reviews.json", { cache: "no-cache" })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d || !d.rating || !d.count || !d.reviews?.length) return;
       const section = document.getElementById("reviews");
+      if (!section) return;
       const score = document.getElementById("reviews-score");
       score.href = d.url;
       score.innerHTML = `<strong>${d.rating.toFixed(1)}</strong>${stars(d.rating)}<span>${d.count} Google review${d.count === 1 ? "" : "s"}</span>`;

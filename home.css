@@ -238,3 +238,21 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-btn, .hp-quick__card, .hp-cart, .hp-cart__img img, .hp-quick__icon { transition: none; }
 }
+
+/* Subpage heroes (.bhero from build.css) in the homepage style */
+.hp .bhero { text-align: center; border-bottom: 5px solid var(--green); }
+.hp .bhero::after { background: linear-gradient(180deg, rgba(8,22,38,.6) 0%, rgba(8,22,38,.72) 55%, rgba(8,22,38,.86) 100%); }
+.hp .bhero__inner { padding: 96px 0 88px; display: flex; flex-direction: column; align-items: center; }
+.hp .bhero h1 { font-family: var(--head); font-weight: 800; text-transform: uppercase; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: .98; max-width: 17ch; margin: 0 0 .35em; }
+.hp .bhero__lede { margin-inline: auto; max-width: 56ch; }
+.hp .bhero .hero__ctas { justify-content: center; margin-top: 30px; }
+.hp .bhero .btn { padding: 17px 26px; }
+@media (max-width: 640px) {
+  .hp .bhero__inner { padding: 64px 0 56px; }
+  .hp .bhero .hero__ctas .btn { flex: 1 1 100%; }
+}
+
+/* Older section styles on subpages, matched to the new palette */
+.hp .section--navy { background: var(--hp-dark); }
+.hp .section--navy h2, .hp .section--navy h3:not(.form h3), .hp .band h2 { color: #fff; }
+.hp .section--sand { background: var(--hp-card); }

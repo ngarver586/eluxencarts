@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/build/build.css" />
   <link rel="stylesheet" href="/service/service.css" />
+  <link rel="stylesheet" href="/home.css?v=20261210d" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -42,32 +43,26 @@
     }, true);
   </script>
 </head>
-<body>
+<body class="hp">
 
-  <div class="topbar">
-    <div class="wrap topbar__inner">
-      <span>By appointment · 7 days a week</span>
-      <span class="topbar__mid">Same-day maintenance &amp; detailing in Nocatee</span>
-      <a href="tel:+19043955452">(904) 395-5452</a>
-    </div>
-  </div>
-
-  <header class="header">
-    <div class="wrap header__inner">
-      <a href="/" class="logo">
+  <header class="hp-header">
+    <div class="wrap hp-header__inner">
+      <a href="/" class="hp-logo">
         <img src="/images/brand/eluxen-logo.svg" alt="Eluxen Carts home" width="342" height="64" />
       </a>
-      <nav class="nav" id="nav" aria-label="Main">
-        <a href="/#inventory">Inventory</a>
-        <a href="/#upgrades">Upgrades</a>
-        <a href="/build/">Custom Build</a>
+      <nav class="hp-nav" id="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/inventory/">Inventory</a>
+        <a href="/#financing">Financing</a>
         <a href="/service/" aria-current="page">Service</a>
-        <a href="/sell/">Sell</a>
-        <a href="/#contact">Contact</a>
+        <a href="/batteries/">Lithium</a>
+        <a href="/build/">Custom Build</a>
+        <a href="/sell/">Sell Your Cart</a>
+        <a class="hp-nav__book" href="https://book.squareup.com/appointments/hdvrbtgexwevbs/location/LZGENA4VVJWZH/services" target="_blank" rel="noopener">Book Service</a>
       </nav>
-      <div class="header__cta">
-        <a class="btn btn--ghost btn--sm hide-sm" href="tel:+19043955452">Call</a>
-        <a class="btn btn--primary btn--sm" href="sms:+19043955452">Text Us</a>
+      <div class="hp-header__cta">
+        <a class="hp-header__phone" href="tel:+19043955452"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>(904) 395-5452</span></a>
+        <a class="hp-btn hp-btn--sm hide-sm" href="https://book.squareup.com/appointments/hdvrbtgexwevbs/location/LZGENA4VVJWZH/services" target="_blank" rel="noopener">Book Service</a>
         <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><i class="menu-btn__lines" aria-hidden="true"><span></span><span></span><span></span></i><b class="menu-btn__label">Menu</b></button>
       </div>
     </div>
@@ -352,17 +347,45 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer__inner">
-      <div>
-        <img class="footer__logo" src="/images/brand/eluxen-logo-reverse.svg" alt="Eluxen Carts" width="342" height="64" loading="lazy" />
-        <p>Pre-owned golf carts, custom builds &amp; service · Ponte Vedra, FL</p>
-        <p>Afterpay accepted on service and upgrades up to $4,000</p>
+  <footer class="hp-footer">
+    <div class="wrap hp-footer__grid">
+      <div class="hp-footer__brand">
+        <img src="/images/brand/eluxen-logo.svg" alt="Eluxen Carts" width="342" height="64" loading="lazy" />
+        <p>Inspected pre-owned golf carts, custom builds, lithium conversions and at-home service for Northeast Florida. All makes and models.</p>
+        <p class="hp-footer__pay">Afterpay accepted on service and upgrades up to $4,000.</p>
       </div>
-      <nav aria-label="Footer">
-        <a href="/#inventory">Inventory</a><a href="/#upgrades">Upgrades</a><a href="/build/">Custom Build</a><a href="/service/">Service</a><a href="/batteries/">Batteries</a><a href="/sell/">Sell Your Cart</a><a href="/#faq">FAQ</a><a href="/#contact">Contact</a><a href="/review/">Leave a Review</a>
-      </nav>
-      <p class="footer__fine">© <span id="year"></span> Eluxen Carts · <a href="tel:+19043955452">(904) 395-5452</a> · <a href="mailto:hello@eluxencarts.com">hello@eluxencarts.com</a></p>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/inventory/">Inventory</a></li>
+          <li><a href="/#financing">Financing</a></li>
+          <li><a href="/service/">Service</a></li>
+          <li><a href="/batteries/">Lithium Batteries</a></li>
+          <li><a href="/build/">Custom Build</a></li>
+          <li><a href="/lights/">LED &amp; Holiday Lights</a></li>
+          <li><a href="/sell/">Sell Your Cart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Connect With Us</h4>
+        <ul class="hp-footer__social">
+          <li><a href="https://www.youtube.com/@EluxenCarts" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.tiktok.com/@eluxencarts" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="/review/">Leave a Google review</a></li>
+        </ul>
+      </div>
+      <div class="hp-footer__loc">
+        <h4>Ponte Vedra, FL</h4>
+        <p>Serving Nocatee, Ponte Vedra, St. Johns, St. Augustine and Jacksonville</p>
+        <p><a href="tel:+19043955452">(904) 395-5452</a><br /><a href="mailto:hello@eluxencarts.com">hello@eluxencarts.com</a></p>
+        <p>Open daily, 9 AM to 7 PM<br />By appointment</p>
+        <p class="hp-footer__links"><a href="https://maps.google.com/?cid=17423984646791182521" target="_blank" rel="noopener">Get Directions</a><a href="/#contact">Contact Us</a></p>
+      </div>
+    </div>
+    <div class="wrap hp-footer__bar">
+      <p>© <span id="year"></span> Eluxen Carts. All rights reserved.</p>
+      <p><a href="/sitemap.xml">Site Map</a></p>
     </div>
   </footer>
 

@@ -1,0 +1,55 @@
+name: Build cart pages
+
+# Every cart in inventory.js gets a shareable page at /carts/<id>/ with link-preview tags and image.
+# Runs whenever inventory (or the shared page layout) changes on main, and commits the generated files.
+on:
+  push:
+    branches: [main]
+    paths:
+      - inventory.js
+      - inventory/index.html
+      - images/carts/**
+      - scripts/build-cart-pages.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: cart-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install image tool
+        run: npm i --no-save --no-package-lock sharp@0.33
+      - name: Build cart pages
+        run: node scripts/build-cart-pages.mjs
+      - name: Commit if changed
+        id: commit
+        run: |
+          git add -A carts images/share sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No change."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Build cart pages"
+            git pull --rebase
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Pushes made with GITHUB_TOKEN don't always start a Pages build, so request one.
+      - name: Rebuild the site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the next push will publish it."

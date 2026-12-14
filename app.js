@@ -3,6 +3,7 @@
   const EMAIL = "hello@eluxencarts.com";
   // Formspree form ID (the part after /f/ in the form's endpoint). Empty = fall back to a prefilled email.
   const FORMSPREE_ID = "xaenbayy";
+  const SITE = "https://eluxencarts.com";
 
   // Photo paths in inventory.js are site-relative; make them absolute so /inventory/ and / both work.
   const inventory = (window.INVENTORY || []).map((c) => ({ ...c, photos: (c.photos || []).map((p) => (/^(\/|https?:)/.test(p) ? p : "/" + p)) }));
@@ -95,7 +96,10 @@
           ${c.summary ? `<p class="card__summary">${esc(c.summary)}</p>` : ""}
           ${shown.length ? `<ul class="tags">${shown.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
           ${ctas(c, false)}
-          <button class="card__details linklike" data-open="${esc(c.id)}">See all photos &amp; full details</button>
+          <div class="card__links">
+            <a class="card__details" href="/carts/${esc(c.id)}/" data-open="${esc(c.id)}">See all photos &amp; full details</a>
+            ${shareButton(c)}
+          </div>
         </div>
       </article>`;
   }
@@ -160,6 +164,9 @@
     if (step) { stepCard(step.closest(".card__photo"), +step.dataset.step); return; }
     const o = e.target.closest("[data-open]");
     if (o) {
+      // The details link is a real link to the cart's page; a plain click opens the dialog, Cmd/Ctrl-click a new tab.
+      if (o.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      e.preventDefault();
       const photo = o.closest(".card__photo");
       openDetail(o.dataset.open, photo ? +photo.dataset.i : 0);
     }
@@ -191,39 +198,26 @@
     touch = null;
   });
 
-  // Detail dialog
-  const dlg = document.getElementById("detail");
-  const body = document.getElementById("detail-body");
-  let current = null;
-  function showPhoto(i) {
-    if (!current) return;
-    current.i = wrapIndex(i, current.c.photos.length);
-    document.getElementById("detail-main").src = current.c.photos[current.i];
-    const count = dlg.querySelector(".detail__count");
-    if (count) count.textContent = `${current.i + 1} / ${current.c.photos.length}`;
-    dlg.querySelectorAll(".detail__thumbs button").forEach((x, n) => {
-      x.classList.toggle("is-on", n === current.i);
-      if (n === current.i) x.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
-  }
-  function openDetail(id, start = 0) {
-    const c = inventory.find((x) => x.id === id);
-    if (!c) return;
-    current = { c, i: 0 };
+  // Cart detail: the same gallery + info layout is used in the dialog and on each cart's own page (/carts/<id>/).
+  function detailHTML(c, inDialog) {
     const desc = Array.isArray(c.description) ? c.description : c.description ? [c.description] : c.summary ? [c.summary] : [];
-    body.innerHTML = `
+    const H = inDialog ? "h2" : "h1";
+    return `
       <div class="detail__gallery">
         <div class="detail__stage">
-          <img id="detail-main" src="${esc(c.photos[0])}" alt="${esc(fullName(c))}" />
+          <img class="detail__main" src="${esc(c.photos[0])}" alt="${esc(fullName(c))}" />
           ${photoNav(c.photos.length)}
           ${c.photos.length > 1 ? `<span class="detail__count">1 / ${c.photos.length}</span>` : ""}
         </div>
         ${c.photos.length > 1 ? `<div class="detail__thumbs">${c.photos.map((p, i) => `<button data-i="${i}" class="${i ? "" : "is-on"}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt="" /></button>`).join("")}</div>` : ""}
       </div>
       <div class="detail__info">
-        <span class="pill pill--${c.status}">${statusLabel[c.status]}</span>
+        <div class="detail__top">
+          <span class="pill pill--${c.status}">${statusLabel[c.status]}</span>
+          ${shareButton(c)}
+        </div>
         <p class="card__meta">${esc(fullName(c))}${c.location ? ` · ${esc(c.location)}` : ""}</p>
-        <h2 id="detail-title">${esc(title(c))}</h2>
+        <${H} id="${inDialog ? "detail-title" : "cart-title"}">${esc(title(c))}</${H}>
         <p class="detail__price">${money(c.price)}</p>
         <dl class="specs specs--full">${specs(c, true).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         ${c.highlights?.length ? `<ul class="tags">${c.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
@@ -231,34 +225,196 @@
         <p class="detail__note">Want it louder, brighter, or a different look? Upgrades can be installed before delivery. <a href="/#upgrades" data-close>See pricing</a></p>
         ${ctas(c, true)}
       </div>`;
-    dlg.showModal();
-    if (start) showPhoto(start);
   }
-  dlg.addEventListener("click", (e) => {
-    if (e.target === dlg || e.target.closest(".detail__close") || e.target.closest("[data-close]")) dlg.close();
-    const t = e.target.closest(".detail__thumbs button");
-    if (t) showPhoto(+t.dataset.i);
-    const step = e.target.closest(".detail__stage .photo-nav");
-    if (step) showPhoto(current.i + +step.dataset.step);
-  });
-  dlg.addEventListener("keydown", (e) => {
-    if (!current || current.c.photos.length < 2) return;
-    if (e.key === "ArrowLeft") { e.preventDefault(); showPhoto(current.i - 1); }
-    if (e.key === "ArrowRight") { e.preventDefault(); showPhoto(current.i + 1); }
-  });
+
+  // Photo gallery inside a rendered detail (arrows, thumbnails, swipe). Returns a step function for keyboard use.
+  function gallery(root, c, start) {
+    let i = 0;
+    const show = (n) => {
+      i = wrapIndex(n, c.photos.length);
+      root.querySelector(".detail__main").src = c.photos[i];
+      const count = root.querySelector(".detail__count");
+      if (count) count.textContent = `${i + 1} / ${c.photos.length}`;
+      root.querySelectorAll(".detail__thumbs button").forEach((x, k) => {
+        x.classList.toggle("is-on", k === i);
+        if (k === i) x.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+    };
+    if (start) show(start);
+    return { show, step: (d) => { if (c.photos.length > 1) show(i + d); } };
+  }
+  function bindGallery(root, getG) {
+    root.addEventListener("click", (e) => {
+      const g = getG();
+      if (!g) return;
+      const t = e.target.closest(".detail__thumbs button");
+      if (t) g.show(+t.dataset.i);
+      const step = e.target.closest(".detail__stage .photo-nav");
+      if (step) g.step(+step.dataset.step);
+    });
+    swipe(root, (d) => getG()?.step(d));
+  }
+  const arrowKeys = (getG) => (e) => {
+    const g = getG();
+    if (!g || e.target.closest("input, textarea, select, .share-menu")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); g.step(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); g.step(1); }
+  };
+
+  // Detail dialog
+  const dlg = document.getElementById("detail");
+  const body = document.getElementById("detail-body");
+  let dlgGallery = null;
+  function openDetail(id, start = 0) {
+    const c = inventory.find((x) => x.id === id);
+    if (!c || !dlg) return;
+    body.innerHTML = detailHTML(c, true);
+    dlg.showModal();
+    dlgGallery = gallery(body, c, start);
+  }
+  if (dlg) {
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg || e.target.closest(".detail__close") || e.target.closest("[data-close]")) dlg.close();
+    });
+    dlg.addEventListener("keydown", arrowKeys(() => dlgGallery));
+    dlg.addEventListener("close", () => { dlgGallery = null; closeShareMenu(); });
+    bindGallery(body, () => dlgGallery);
+  }
   // The homepage carousel opens the same detail dialog.
   window.openCartDetail = openDetail;
+  // Old-style deep links (/inventory/#<cart-id>) open that cart's detail.
+  const hashId = decodeURIComponent(location.hash.slice(1));
+  if (dlg && hashId && inventory.some((c) => c.id === hashId)) openDetail(hashId);
 
-  swipe(body, (d) => { if (current && current.c.photos.length > 1) showPhoto(current.i + d); });
+  // A cart's own page: the static fallback in #cart-detail is replaced by the full interactive detail.
+  const cartPage = document.getElementById("cart-detail");
+  const pageCart = cartPage && inventory.find((x) => x.id === cartPage.dataset.cart);
+  if (pageCart) {
+    cartPage.innerHTML = detailHTML(pageCart, false);
+    const g = gallery(cartPage, pageCart, 0);
+    bindGallery(cartPage, () => g);
+    document.addEventListener("keydown", (e) => { if (!dlg?.open) arrowKeys(() => g)(e); });
+  }
+
+  // Sharing: every cart has a stable page at https://eluxencarts.com/carts/<id>/ with its own link preview.
+  function shareButton(c) {
+    return `<button class="share-btn" type="button" data-share="${esc(c.id)}" aria-haspopup="true" aria-label="Share the ${esc(fullName(c))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>`;
+  }
+  const cartUrl = (c) => `${SITE}/carts/${encodeURIComponent(c.id)}/`;
+  const shareText = (c) => c.status === "sold"
+    ? `Sold by Eluxen Carts: ${fullName(c)}`
+    : `${fullName(c)}${c.price ? ` for ${money(c.price)}` : ""} at Eluxen Carts`;
+  const track = (method, c) => { if (window.gtag) gtag("event", "share", { method, content_type: "cart", item_id: c.id }); };
+  const icons = {
+    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>'
+  };
+  let menu = null;
+  function closeShareMenu() {
+    if (!menu) return;
+    menu.opener?.setAttribute("aria-expanded", "false");
+    menu.remove();
+    menu = null;
+  }
+  async function copyLink(url) {
+    try { await navigator.clipboard.writeText(url); return true; } catch (e) {
+      const t = document.createElement("textarea");
+      t.value = url; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0";
+      (menu || document.body).appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+      t.remove(); return ok;
+    }
+  }
+  function openShareMenu(btn, c) {
+    closeShareMenu();
+    const url = cartUrl(c), text = shareText(c);
+    menu = document.createElement("div");
+    menu.className = "share-menu";
+    menu.setAttribute("role", "dialog");
+    menu.setAttribute("aria-label", "Share this cart");
+    menu.opener = btn;
+    menu.innerHTML = `
+      <p class="share-menu__title">Share this cart</p>
+      <div class="share-menu__grid">
+        <button type="button" data-method="facebook">${icons.facebook}Facebook</button>
+        <button type="button" data-method="x">${icons.x}X</button>
+        <button type="button" data-method="sms">${icons.sms}Text</button>
+        <button type="button" data-method="email">${icons.email}Email</button>
+        ${navigator.share ? `<button type="button" data-method="native">${icons.more}More</button>` : ""}
+      </div>
+      <label class="share-menu__link"><span>Link to this cart</span>
+        <span class="share-menu__row"><input type="text" readonly value="${esc(url)}" /><button type="button" data-method="copy">${icons.link}<b>Copy</b></button></span>
+      </label>`;
+    (btn.closest("dialog") || document.body).appendChild(menu);
+    btn.setAttribute("aria-expanded", "true");
+    // Place under the button, kept on screen.
+    const r = btn.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.right - m.width, innerWidth - m.width - 8));
+    const top = r.bottom + 8 + m.height > innerHeight ? Math.max(8, r.top - m.height - 8) : r.bottom + 8;
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+    menu.querySelector("button").focus();
+    menu.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-method]");
+      if (b) e.preventDefault();
+      if (e.target.matches("input")) e.target.select();
+      if (!b) return;
+      const how = b.dataset.method, eu = encodeURIComponent(url), et = encodeURIComponent(text);
+      track(how, c);
+      // Opened from buttons (not sms:/mailto: links) so the site's call/text conversion tracking doesn't count shares.
+      if (how === "facebook") window.open(`https://www.facebook.com/sharer/sharer.php?u=${eu}`, "_blank", "noopener,width=640,height=560");
+      if (how === "x") window.open(`https://x.com/intent/post?text=${et}&url=${eu}`, "_blank", "noopener,width=640,height=560");
+      if (how === "sms") location.href = `sms:?&body=${encodeURIComponent(`${text}: ${url}`)}`;
+      if (how === "email") location.href = `mailto:?subject=${et}&body=${encodeURIComponent(`Take a look at this cart:\n\n${text}\n${url}`)}`;
+      if (how === "native") { closeShareMenu(); navigator.share({ title: text, text, url }).catch(() => {}); return; }
+      if (how === "copy") {
+        const ok = await copyLink(url);
+        b.querySelector("b").textContent = ok ? "Copied" : "Press Ctrl+C";
+        if (!ok) menu?.querySelector("input").select();
+        setTimeout(() => { const l = b.querySelector("b"); if (l) l.textContent = "Copy"; }, 2000);
+        return;
+      }
+      closeShareMenu();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-share]");
+    if (b) {
+      e.preventDefault();
+      const c = inventory.find((x) => x.id === b.dataset.share);
+      if (!c) return;
+      if (menu && menu.opener === b) { closeShareMenu(); return; }
+      // Phones and tablets get the system share sheet (Messages, WhatsApp, Instagram, AirDrop, copy...).
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        closeShareMenu();
+        navigator.share({ title: shareText(c), text: shareText(c), url: cartUrl(c) })
+          .then(() => track("native", c))
+          .catch((err) => { if (err && err.name !== "AbortError") openShareMenu(b, c); });
+        return;
+      }
+      openShareMenu(b, c);
+      return;
+    }
+    if (menu && !menu.contains(e.target)) closeShareMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu) { e.preventDefault(); e.stopPropagation(); const o = menu.opener; closeShareMenu(); o?.focus(); }
+  }, true);
+  addEventListener("resize", closeShareMenu);
+  addEventListener("scroll", (e) => { if (menu && !menu.contains(e.target)) closeShareMenu(); }, true);
 
   // Mobile menu
   const menuBtn = document.querySelector(".menu-btn");
   const nav = document.getElementById("nav");
-  menuBtn.addEventListener("click", () => {
+  menuBtn?.addEventListener("click", () => {
     const open = nav.classList.toggle("is-open");
     menuBtn.setAttribute("aria-expanded", open);
   });
-  nav.addEventListener("click", (e) => {
+  nav?.addEventListener("click", (e) => {
     if (e.target.tagName === "A") { nav.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); }
   });
 
@@ -305,7 +461,8 @@
     }
   });
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
   render();
 
   // Google reviews from reviews.json (refreshed daily by .github/workflows/google-reviews.yml).

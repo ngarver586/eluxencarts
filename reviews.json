@@ -5,6 +5,15 @@
   "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJyRgJ49cx5IgRuTjZU7htzvE",
   "reviews": [
     {
+      "author": "Lew Walters",
+      "authorUrl": "https://www.google.com/maps/contrib/112265540679390305273/reviews",
+      "photo": "https://lh3.googleusercontent.com/a-/ALV-UjU9dkjpi76LAoxasXs0q4WN2lBFRgZSZJNDfmonqclSDqLOsZR6=s128-c0x00000000-cc-rp-mo-ba2",
+      "rating": 5,
+      "text": "Very efficient and responsive- felt the pricing was reasonable- will be using them again and recommending them",
+      "published": "2026-12-15T17:04:32.967255160Z",
+      "when": "in the last week"
+    },
+    {
       "author": "Patrick Carron",
       "authorUrl": "https://www.google.com/maps/contrib/115750230836907472518/reviews",
       "photo": "https://lh3.googleusercontent.com/a-/ALV-UjXKLA98pOb4vWKtmWyMOZCHoHGMQZvcKUiWWDh4qs39yjpjppk=s128-c0x00000000-cc-rp-mo",
@@ -29,15 +38,6 @@
       "rating": 5,
       "text": "Nick was pleasant and efficient. He didn’t try to upsell me, diagnosed my issue and helped me order the part I needed. Very pleased with his service.",
       "published": "2026-11-14T20:25:12.474361204Z",
-      "when": "a month ago"
-    },
-    {
-      "author": "hugh slatter",
-      "authorUrl": "https://www.google.com/maps/contrib/101483229455876415938/reviews",
-      "photo": "https://lh3.googleusercontent.com/a/ACg8ocKBWxjUz32FM9T89J9wi9zNMXtV4Sf8tpBW8d0f8ICzniP53A=s128-c0x00000000-cc-rp-mo",
-      "rating": 5,
-      "text": "Helpful and friendly service - pleasure working with Nick.\nThank you",
-      "published": "2026-11-14T17:40:42.403003796Z",
       "when": "a month ago"
     },
     {

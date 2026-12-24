@@ -16,6 +16,7 @@ Nick Garver's golf cart business in Ponte Vedra, FL: pre-owned cart sales, custo
 | `inventory/` | Full inventory grid with filters; also the template every cart page is built from |
 | `carts/<id>/` | One page per cart, **generated** (see below). Never edit by hand |
 | `service/`, `maintenance/`, `detailing/`, `batteries/`, `lights/` | Service pages with posted prices; `pages.js` is shared by the thin landing pages |
+| `golf-cart-repair/`, `golf-cart-service-st-augustine/` | Local search pages: repair by symptom, and St. Augustine pricing |
 | `sell/` | Sell, trade in or consign form |
 | `build/` | Custom build questionnaire with a running estimate (`build/build.js` holds the price ranges) |
 | `book/`, `review/` | Redirects: Square Appointments booking, and the Google "write a review" form |
@@ -27,6 +28,8 @@ Nick Garver's golf cart business in Ponte Vedra, FL: pre-owned cart sales, custo
 - **Cart pages**: `scripts/build-cart-pages.mjs` builds `carts/<id>/index.html`, a 1200x630 share image in `images/share/`, and the sitemap's cart entries. GitHub Action `.github/workflows/cart-pages.yml` runs it on every push to `main` that touches `inventory.js`, `inventory/index.html`, `images/carts/**` or the script, and commits the output. To run locally: `npm i --no-save sharp && node scripts/build-cart-pages.mjs`.
 - **Google reviews**: `scripts/fetch-reviews.mjs` writes `reviews.json` (rating, count, up to 5 reviews from the Places API). `.github/workflows/google-reviews.yml` runs it daily at about 6:17 AM Eastern using the `GOOGLE_PLACES_KEY` repository secret, and commits when anything changed. The home page shows up to four; the section hides itself if `reviews.json` is empty.
 - **Forms**: contact, service, sell and build forms post to Formspree form `xaenbayy`. Formspree validates any field named `email`, so never send a blank or placeholder email field (that bug once silently dropped every phone-only build request).
+- **Leads**: `lead.js` loads on every main page. It adds `Lead source` (ad, campaign or referrer, plus landing page) to every form, fills Google rating badges (`data-rating`) and review grids (`data-reviews`), and sends the short `.quick-form` quote forms.
+- **Diagnostic fee**: the $99 is credited only toward battery repairs. Other diagnostics are billed on their own.
 - **Booking**: Square Appointments link (see `book/index.html`).
 - **Analytics**: Google tag `AW-18531936305` in every page head; tel: and sms: taps are tracked as events.
 - **SEO**: every main page has a canonical tag, Ponte Vedra-first title (60 characters max) and description (155 max), Open Graph and Twitter tags, and `AutoDealer`/`AutoRepair` business JSON-LD with `@id` `https://eluxencarts.com/#business`. Cart pages add `Product` JSON-LD. `sitemap.xml` lists main pages by hand and cart pages between the `carts:start`/`carts:end` markers (generated). The cart builder strips the inventory template's canonical and preview tags; keep it that way, or every cart page will claim to be a copy of `/inventory/`.

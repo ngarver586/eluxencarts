@@ -58,9 +58,9 @@
       case "Maintenance + detailing": return `Maintenance $${maint} + ${show ? "Show" : "Signature"} detail $${detail}, one visit at your home.`;
       case "Annual Care Plan": return `Annual Care Plan: $${gas ? 399 : 349} per year, two visits scheduled at signup.`;
       case "Repair": return own || !field("area")
-        ? `Repair: $99 diagnostic, credited toward the repair.${own ? " Pickup and return included for Eluxen carts." : ""}`
-        : `Repair: $99 diagnostic, credited toward the repair. Pickup and return $${pickup}, included on repairs over $1,500.`;
-      case "Lithium battery": return "New lithium battery: from $1,749 installed, quoted in writing before anything is ordered. Lithium battery check: $99 at your home, credited toward any repair you approve.";
+        ? `Repair: $99 diagnostic at your home, then a written quote.${own ? " Pickup and return included for Eluxen carts." : ""}`
+        : `Repair: $99 diagnostic at your home, then a written quote. If it needs the shop, pickup and return is $${pickup}, included on repairs over $1,500.`;
+      case "Lithium battery": return "New lithium battery: from $1,749 installed, quoted in writing before anything is ordered. Lithium battery check: $99 at your home, credited toward any battery repair you approve.";
       case "Customization": return "Customization: quoted per build. For a full spec, the custom build page walks you through it.";
       default: return "";
     }

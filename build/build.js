@@ -291,7 +291,8 @@
       body.set(label, v.length ? v.join(", ") : "-");
     });
     body.set("Build sheet", document.getElementById("out").value);
-    body.set("Page", location.href);
+    body.set("Page", location.pathname);
+    if (window.leadSource) body.set("Lead source", window.leadSource());
 
     sendBtn.disabled = true;
     sendBtn.textContent = "Sending…";
@@ -300,7 +301,11 @@
       const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method: "POST", body, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       clearDraft();
-      if (window.gtag) gtag("event", "build_submit", { event_category: "lead", event_label: estText });
+      if (window.gtag) {
+        gtag("event", "build_submit", { event_category: "lead", event_label: estText });
+        // Google Ads form_submit conversion, same as the other forms.
+        gtag("event", "conversion", { send_to: "AW-18531936305/8FCFCKLPgMYdELHQ24RF", event_label: location.pathname });
+      }
       showStatus("ok", `<strong>Thanks, ${esc(name)}. Your build is on its way.</strong> Nick will reply with a written quote within a day at ${esc(phone || email)}. Want to speed it up? Text a photo of any cart you love to <a href="sms:+19043955452">(904) 395-5452</a>.`);
       sendBtn.textContent = "Sent";
       document.getElementById("summary").scrollIntoView({ behavior: "smooth", block: "start" });

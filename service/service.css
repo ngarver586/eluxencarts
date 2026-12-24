@@ -54,3 +54,14 @@
   .svc-mode { padding: 22px 18px; }
   .care__prices { padding: 20px 16px; }
 }
+
+/* Google rating badge in page heroes. Height is reserved so the page doesn't jump when it loads. */
+.proof { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin-top: 16px; color: #fff; font-weight: 600; text-decoration: none; visibility: hidden; }
+.proof.is-ready { visibility: visible; }
+.proof:hover span:last-child { text-decoration: underline; }
+.proof .stars i.on { background: var(--sun); }
+
+/* Short quote form */
+.quick-form textarea { min-height: 84px; }
+.quick-form input[aria-invalid="true"] { border-color: #c0392b; }
+.quick-form .btn[disabled] { opacity: .7; }

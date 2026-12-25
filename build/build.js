@@ -306,6 +306,7 @@
         // Google Ads form_submit conversion, same as the other forms.
         gtag("event", "conversion", { send_to: "AW-18531936305/8FCFCKLPgMYdELHQ24RF", event_label: location.pathname });
       }
+      window.trackLead?.("form");
       showStatus("ok", `<strong>Thanks, ${esc(name)}. Your build is on its way.</strong> Nick will reply with a written quote within a day at ${esc(phone || email)}. Want to speed it up? Text a photo of any cart you love to <a href="sms:+19043955452">(904) 395-5452</a>.`);
       sendBtn.textContent = "Sent";
       document.getElementById("summary").scrollIntoView({ behavior: "smooth", block: "start" });

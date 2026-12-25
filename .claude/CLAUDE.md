@@ -31,7 +31,7 @@ Nick Garver's golf cart business in Ponte Vedra, FL: pre-owned cart sales, custo
 - **Leads**: `lead.js` loads on every main page. It adds `Lead source` (ad, campaign or referrer, plus landing page) to every form, fills Google rating badges (`data-rating`) and review grids (`data-reviews`), and sends the short `.quick-form` quote forms.
 - **Diagnostic fee**: the $99 is credited only toward battery repairs. Other diagnostics are billed on their own.
 - **Booking**: Square Appointments link (see `book/index.html`).
-- **Analytics**: Google tag `AW-18531936305` in every page head; tel: and sms: taps are tracked as events.
+- **Analytics**: Google Ads tag `AW-18531936305` in every page head. Google Analytics `G-4WKJFMSK8M` and Meta pixel `579400522228542` (shared with cartfol.io) load from `lead.js`, which sends call, text, book and form events through `window.trackLead(kind)`. Never put names, phones, emails or form text in those events. Update `/privacy/` whenever tracking changes.
 - **SEO**: every main page has a canonical tag, Ponte Vedra-first title (60 characters max) and description (155 max), Open Graph and Twitter tags, and `AutoDealer`/`AutoRepair` business JSON-LD with `@id` `https://eluxencarts.com/#business`. Cart pages add `Product` JSON-LD. `sitemap.xml` lists main pages by hand and cart pages between the `carts:start`/`carts:end` markers (generated). The cart builder strips the inventory template's canonical and preview tags; keep it that way, or every cart page will claim to be a copy of `/inventory/`.
 
 ## Business facts (use only these; do not invent claims)

@@ -2,6 +2,8 @@
 //  1. adds a "Lead source" line to every form, so a Formspree email says which ad or site it came from
 //  2. fills Google rating badges ([data-rating]) and review grids ([data-reviews]) from reviews.json
 //  3. sends the short quote forms (.quick-form) to Formspree
+//  4. Google Analytics and the Meta pixel: page views, plus call, text, book and form events.
+//     Keep names, phones, emails and form text out of these events. /privacy/ describes what is sent.
 (function () {
   const PHONE = "+19043955452";
   const EMAIL = "hello@eluxencarts.com";
@@ -31,6 +33,45 @@
     e.formData.set("Lead source", source);
     e.formData.set("Page", location.pathname);
   });
+
+  // ---- Analytics
+  const GA4_ID = "G-4WKJFMSK8M";
+  const PIXEL_ID = "579400522228542"; // shared with cartfol.io: filter by eluxencarts.com in Events Manager
+  if (window.gtag) gtag("config", GA4_ID);
+  // Skip the Meta pixel for browsers that ask not to be tracked across sites.
+  if (!navigator.globalPrivacyControl) {
+    if (!window.fbq) {
+      const n = (window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
+      window._fbq = window._fbq || n;
+      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+      const t = document.createElement("script");
+      t.async = true;
+      t.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(t);
+    }
+    // No automatic button or page-detail capture: only the events sent below.
+    fbq("set", "autoConfig", false, PIXEL_ID);
+    fbq("init", PIXEL_ID);
+    fbq("track", "PageView");
+  }
+  const EVENTS = {
+    call: ["call_click", "Contact"],
+    text: ["text_click", "Contact"],
+    book: ["book_click", "Schedule"],
+    form: ["generate_lead", "Lead"],
+  };
+  // Google Ads conversions are sent separately, from the page head and each form script.
+  window.trackLead = (kind) => {
+    const [ga, meta] = EVENTS[kind];
+    if (window.gtag) gtag("event", ga, { send_to: GA4_ID, method: kind });
+    if (window.fbq) fbq("track", meta, { content_category: kind });
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="tel:"],a[href^="sms:"],a[href*="book.squareup.com"]');
+    if (!a) return;
+    const href = a.getAttribute("href");
+    window.trackLead(href.startsWith("tel:") ? "call" : href.startsWith("sms:") ? "text" : "book");
+  }, true);
 
   // ---- Google rating and reviews
   const badges = document.querySelectorAll("[data-rating]");
@@ -95,6 +136,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         // Google Ads form_submit conversion: only counted once Formspree accepts the form.
         if (window.gtag) gtag("event", "conversion", { send_to: "AW-18531936305/8FCFCKLPgMYdELHQ24RF", event_label: location.pathname });
+        window.trackLead?.("form");
         form.reset();
         show("ok", `<strong>Got it, ${esc(f.get("name"))}.</strong> We'll text ${esc(f.get("phone"))}. Want to speed it up? Text a photo of the cart to <a href="sms:${PHONE}">(904) 395-5452</a>.`);
       } catch (err) {

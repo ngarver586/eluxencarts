@@ -254,5 +254,5 @@
 
 /* Older section styles on subpages, matched to the new palette */
 .hp .section--navy { background: var(--hp-dark); }
-.hp .section--navy h2, .hp .section--navy h3:not(.form h3), .hp .band h2 { color: #fff; }
+.hp .section--navy h2, .hp .section--navy h3:not(.form h3, .book-online h3), .hp .band h2 { color: #fff; }
 .hp .section--sand { background: var(--hp-card); }

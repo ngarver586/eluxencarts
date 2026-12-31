@@ -61,7 +61,7 @@ window.INVENTORY = [
       "Includes a written Cart Report, free delivery and walkthrough in Nocatee, Ponte Vedra, St. Johns, St. Augustine, and Jacksonville ($3 per mile outside that area), charger and keys.",
       "Sold as a golf cart; on-road compliance is the buyer's responsibility."
     ],
-    reportUrl: "https://cartfol.io/nickfury/the-blue-horizon",
+    reportUrl: "https://cartfol.io/eluxencarts/the-blue-horizon",
     inquirySubject: "Inquiry: 2023 EPIC E60L $8,900"
   },
   {
@@ -165,7 +165,7 @@ window.INVENTORY = [
       "Includes a written Cart Report, free delivery and walkthrough in Nocatee, Ponte Vedra, St. Johns, St. Augustine, and Jacksonville ($3 per mile outside that area), charger and keys.",
       "No title; this cart was never titled or registered. The factory build plate reads LSV. Sold as a golf cart; on-road compliance is the buyer's responsibility."
     ],
-    reportUrl: "https://cartfol.io/nickfury/the-crown-jewel",
+    reportUrl: "https://cartfol.io/eluxencarts/the-crown-jewel",
     inquirySubject: "Inquiry: 2022 Royal EV Crown 6L $9,500"
   },
   {
@@ -214,7 +214,7 @@ window.INVENTORY = [
       "Includes a written Cart Report, free delivery and walkthrough in Nocatee, Ponte Vedra, St. Johns, St. Augustine, and Jacksonville ($3 per mile outside that area), charger and keys.",
       "Sold as a golf cart; on-road compliance is the buyer's responsibility."
     ],
-    reportUrl: "https://cartfol.io/nickfury/the-black-forest",
+    reportUrl: "https://cartfol.io/eluxencarts/the-black-forest",
     inquirySubject: "Inquiry: 2025 Evolution Forester 6 Plus $9,500"
   },
   {
@@ -268,7 +268,7 @@ window.INVENTORY = [
       "Includes a written Cart Report, free delivery and walkthrough in Nocatee, Ponte Vedra, St. Johns, St. Augustine, and Jacksonville ($3 per mile outside that area), charger and keys.",
       "Sold as a golf cart; on-road compliance is the buyer's responsibility."
     ],
-    reportUrl: "https://cartfol.io/nickfury/the-night-shift",
+    reportUrl: "https://cartfol.io/eluxencarts/the-night-shift",
     inquirySubject: "Inquiry: 2019 EZGO Express L6 $8,500"
   },
   {
@@ -316,7 +316,7 @@ window.INVENTORY = [
       "Includes a written Cart Report, free delivery and walkthrough in Nocatee, Ponte Vedra, St. Johns, St. Augustine, and Jacksonville ($3 per mile outside that area), charger and keys.",
       "Sold as a golf cart; on-road compliance is the buyer's responsibility."
     ],
-    reportUrl: "https://cartfol.io/nickfury/the-long-ranger",
+    reportUrl: "https://cartfol.io/eluxencarts/the-long-ranger",
     inquirySubject: "Inquiry: 2024 ICON i60L $9,900"
   }
 ];
